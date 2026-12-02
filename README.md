@@ -12,8 +12,18 @@ Entry for the make.fun bounty [Build the best nonogram solver, 2 December 2026](
 
 1. **Exact line solving.** Each row and column is solved exactly with a placement automaton: a forward pass finds the states reachable under the known cells, a backward pass finds the states from which the line can still be completed, and a cell is filled, emptied, or left free accordingly.
 2. **Propagation to a fixed point.** Rows and columns are re-solved until nothing changes.
-3. **Probing.** When propagation stalls, each unknown cell is tried both ways; a contradiction one way proves the other value.
-4. **Depth-first search.** Whatever probing cannot settle is searched, branching on the first unknown cell.
+3. **Probing.** When propagation stalls, every unknown cell is tried both
+   ways, cheaply (only its row and column re-solve per trial). A
+   contradiction one way proves the other value — and if both trials agree
+   on a cell, that cell is forced no matter what, so it is merged in.
+   Sweeps repeat until a full sweep deduces nothing.
+4. **Depth-first search.** Whatever probing cannot settle is searched, and
+   each node probes again while the grid is small enough for probing to
+   bite. When a line has few completions (at most 16), the search branches
+   on that whole line's placements — each branch fixes many cells at once,
+   so contradictions surface fast. Otherwise it branches on the most
+   constrained single cell (first unknown of the row or column with the
+   fewest unknowns).
 
 ## Budgets, not clocks
 
